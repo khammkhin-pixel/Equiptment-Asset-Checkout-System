@@ -18,8 +18,8 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <h2>◈ Equipment</h2>
-        <p> & Asset System</p>
+        <h2 style={{lineHeight:'25px',fontSize:'21px',}}>Equipment & Asset Checkout System</h2>
+    
       </div>
 
       <nav className="sidebar-menu">
@@ -36,11 +36,10 @@ export default function Sidebar() {
             <span>{item.icon}</span>
             {item.name}
           </Link>
-        ))};
+        ))}
       </nav>
 
       <div className="sidebar-bottom">
-        <Link href="/settings">⚙ Settings</Link>
         <Link href="/logout">⇥ Logout</Link>
       </div>
     </aside>
