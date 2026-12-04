@@ -105,7 +105,25 @@ export default function EquipmentPage() {
                   <td className="serial">{item.serialNumber}</td><td>{item.categoryId}</td>
                   <td><span className={`status-pill ${item.status}`}>{item.status === "checked-out" ? "Checked Out" : item.status[0].toUpperCase() + item.status.slice(1)}</span></td>
                   <td>{item.assignedToMemberId}</td>
-                  <td><div className="action-buttons"><button onClick={() => openEdit(item)} aria-label="Edit equipment" title="Edit">✎</button><button className="delete-action" onClick={() => removeItem(item.id)} aria-label="Delete equipment" title="Delete"><Trash2 size={17} style={{ paddingRight: '3px', paddingTop: '2px' }} /></button></div></td>
+                  <td> <div className="category-actions">
+                            <button
+                              type="button"
+                              className="category-edit-btn"
+                              onClick={() => handleEdit(category)}
+                              title="Edit"
+                            >
+                              <Pencil size={16} />
+                            </button>
+
+                            <button
+                              type="button"
+                              className="category-delete-btn"
+                              onClick={() => handleDelete(category.id)}
+                              title="Delete "
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div></td>
                 </tr>)}
                 {filtered.length === 0 && <tr><td colSpan={6} className="empty-row">No equipment found. Try another search or add equipment.</td></tr>}
               </tbody>

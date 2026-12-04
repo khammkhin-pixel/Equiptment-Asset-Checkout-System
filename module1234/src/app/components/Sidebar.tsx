@@ -50,8 +50,8 @@ export default function Sidebar() {
       {/* Logo */}
       <div className="sidebar-logo">
         <h2>
-          <Boxes size={25} strokeWidth={2}style={{marginBottom:'-17px'}} />
-          Equipment & Asset
+          <Boxes size={25} strokeWidth={2}style={{marginBottom:'-37px'}} />
+           &nbsp;&nbsp; &nbsp;&nbsp;Equipment & Asset
           <br />
          &nbsp;&nbsp; &nbsp;&nbsp; Checkout System
         </h2>

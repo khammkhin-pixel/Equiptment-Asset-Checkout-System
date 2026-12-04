@@ -223,23 +223,23 @@ function closeModal() {
                         <td><strong>{dept.name}</strong></td>
                         <td>{dept.leadName}</td>
                         <td>
-                          <div className="action-buttons">
+                         <div className="category-actions">
                             <button
-                             
+                              type="button"
+                              className="category-edit-btn"
                               onClick={() => handleEdit(dept)}
-                               title="Edit"
-                               aria-label="Edit equipment"
+                              title="Edit "
                             >
-                            ✎
+                              <Pencil size={16} />
                             </button>
+
                             <button
-                              // className="delete-action"
+                              type="button"
+                              className="category-delete-btn"
                               onClick={() => handleDelete(dept.id)}
-                               title="Delete"
-                               aria-label="Delete equipment"
-                          
+                              title="Delete "
                             >
-                           <Trash2 size={17}style={{paddingRight:'3px', paddingTop:'2px'}} />
+                              <Trash2 size={16} />
                             </button>
                           </div>
                         </td>

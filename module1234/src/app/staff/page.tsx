@@ -246,24 +246,25 @@ export default function StaffPage() {
                       <td>{department?.name || "Unknown"}</td>
 
                       <td>
-                        <div className="action-buttons">
-                          <button
-                            onClick={() => openEdit(member)}
-                            title="Edit"
-                            type="button"
-                          >
-                           ✎
-                          </button>
+                        <div className="category-actions">
+                            <button
+                              type="button"
+                              className="category-edit-btn"
+                              onClick={() => handleEdit(member)}
+                              title="Edit "
+                            >
+                              <Pencil size={16} />
+                            </button>
 
-                          <button
-                            className="delete-action"
-                            onClick={() => deleteStaff(member.id)}
-                            title="Delete"
-                            type="button"
-                          >
-                            <Trash2 size={17} style={{paddingRight:'3px', paddingTop:'2px'}}/>
-                          </button>
-                        </div>
+                            <button
+                              type="button"
+                              className="category-delete-btn"
+                              onClick={() => handleDelete(member.id)}
+                              title="Delete "
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
                       </td>
                     </tr>
                   );
