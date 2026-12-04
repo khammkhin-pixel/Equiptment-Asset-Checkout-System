@@ -3,13 +3,43 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  Tags,
+  Building2,
+  Users,
+  Laptop,
+  Settings,
+  LogOut,
+  Boxes,
+} from "lucide-react";
 
 const menuItems = [
-  { name: "Dashboard", path: "/", icon: "▦" },
-  { name: "Categories", path: "/categories", icon: "▤" },
-  { name: "Departments", path: "/departments", icon: "♙" },
-  { name: "Staff / Borrowers", path: "/staff", icon: "♧" },
-  { name: "Equipment & Loans", path: "/equipment", icon: "▣" },
+  {
+    name: "Dashboard",
+    path: "/",
+    icon: LayoutDashboard,
+  },
+  {
+    name: "Categories",
+    path: "/categories",
+    icon: Tags,
+  },
+  {
+    name: "Departments",
+    path: "/departments",
+    icon: Building2,
+  },
+  {
+    name: "Staff / Borrowers",
+    path: "/staff",
+    icon: Users,
+  },
+  {
+    name: "Equipment & Loans",
+    path: "/equipment",
+    icon: Laptop,
+  },
 ];
 
 export default function Sidebar() {
@@ -17,30 +47,41 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar">
+      {/* Logo */}
       <div className="sidebar-logo">
-        <h2 style={{lineHeight:'25px',fontSize:'21px',}}>Equipment & Asset Checkout System</h2>
-    
+        <h2>
+          <Boxes size={25} strokeWidth={2}style={{marginBottom:'-17px'}} />
+          Equipment & Asset
+          <br />
+         &nbsp;&nbsp; &nbsp;&nbsp; Checkout System
+        </h2>
       </div>
 
+      {/* Navigation */}
       <nav className="sidebar-menu">
-        {menuItems.map((item) => (
-          <Link
-            key={item.path}
-            href={item.path}
-            className={
-              pathname === item.path
-                ? "active"
-                : ""
-            }
-          >
-            <span>{item.icon}</span>
-            {item.name}
-          </Link>
-        ))}
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <Link
+              key={item.path}
+              href={item.path}
+              className={pathname === item.path ? "active" : ""}
+            >
+              <Icon size={19} strokeWidth={1.8} />
+              <span>{item.name}</span>
+            </Link>
+          );
+        })}
       </nav>
 
+      {/* Bottom Menu */}
       <div className="sidebar-bottom">
-        <Link href="/logout">⇥ Logout</Link>
+       
+        <Link href="/logout">
+          <LogOut size={19} />
+          <span>Logout</span>
+        </Link>
       </div>
     </aside>
   );

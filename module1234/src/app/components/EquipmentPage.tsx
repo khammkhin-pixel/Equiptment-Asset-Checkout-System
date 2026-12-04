@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
+import { Users, Pencil, Trash2, Plus, Search,Laptop} from "lucide-react";
 
 type Equipment = {
   id: number;
@@ -70,15 +71,15 @@ export default function EquipmentPage() {
         <Navbar />
         <div className="equipment-heading">
           <div>
-            <div className="breadcrumb">Dashboard <span>/</span> Equipment &amp; Loans</div>
+            {/* <div className="breadcrumb">Dashboard <span>/</span> Equipment &amp; Loans</div> */}
             <h1 className="page-title">Equipment &amp; Loans</h1>
-            <p className="page-description">Manage equipment inventory, availability and loan assignments.</p>
+            {/* <p className="page-description">Manage equipment inventory, availability and loan assignments.</p> */}
           </div>
           <button className="primary-btn" onClick={openAdd}>＋ Add Equipment</button>
         </div>
 
         <section className="equipment-stats">
-          <div className="equipment-stat"><div className="stat-icon red">▣</div><div><p>Total Equipment</p><strong>{counts.total}</strong></div></div>
+          <div className="equipment-stat"><div className="stat-icon red"><Laptop size={20}/></div><div><p>Total Equipment</p><strong>{counts.total}</strong></div></div>
           <div className="equipment-stat"><div className="stat-icon green">✓</div><div><p>Available</p><strong>{counts.available}</strong></div></div>
           <div className="equipment-stat"><div className="stat-icon orange">↗</div><div><p>Checked Out</p><strong>{counts.checked}</strong></div></div>
           <div className="equipment-stat"><div className="stat-icon gray">⚙</div><div><p>Maintenance</p><strong>{counts.maintenance}</strong></div></div>
@@ -86,7 +87,8 @@ export default function EquipmentPage() {
 
         <section className="equipment-panel">
           <div className="panel-top">
-            <div><h2>Equipment List</h2><p>View and manage all registered equipment</p></div>
+            <div><h2>Equipment List</h2>
+            </div>
             <div className="table-tools">
               <div className="table-search">⌕ <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search equipment..." /></div>
               <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter by status">
@@ -103,7 +105,7 @@ export default function EquipmentPage() {
                   <td className="serial">{item.serialNumber}</td><td>{item.categoryId}</td>
                   <td><span className={`status-pill ${item.status}`}>{item.status === "checked-out" ? "Checked Out" : item.status[0].toUpperCase() + item.status.slice(1)}</span></td>
                   <td>{item.assignedToMemberId}</td>
-                  <td><div className="action-buttons"><button onClick={() => openEdit(item)} aria-label="Edit equipment" title="Edit">✎</button><button className="delete-action" onClick={() => removeItem(item.id)} aria-label="Delete equipment" title="Delete">⌫</button></div></td>
+                  <td><div className="action-buttons"><button onClick={() => openEdit(item)} aria-label="Edit equipment" title="Edit">✎</button><button className="delete-action" onClick={() => removeItem(item.id)} aria-label="Delete equipment" title="Delete"><Trash2 size={17}style={{paddingRight:'3px', paddingTop:'2px'}} /></button></div></td>
                 </tr>)}
                 {filtered.length === 0 && <tr><td colSpan={6} className="empty-row">No equipment found. Try another search or add equipment.</td></tr>}
               </tbody>

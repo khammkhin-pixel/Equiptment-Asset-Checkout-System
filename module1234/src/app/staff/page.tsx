@@ -160,15 +160,15 @@ export default function StaffPage() {
         {/* Page Heading */}
         <div className="equipment-heading">
           <div>
-            <div className="breadcrumb">
+            {/* <div className="breadcrumb">
               Dashboard <span>/</span> Staff / Borrowers
-            </div>
+            </div> */}
 
             <h1 className="page-title">Staff / Borrowers</h1>
 
-            <p className="page-description">
+            {/* <p className="page-description">
               Manage your office staff members and departments.
-            </p>
+            </p> */}
           </div>
 
           <button className="primary-btn" onClick={openAdd}>
@@ -181,7 +181,7 @@ export default function StaffPage() {
         <section className="equipment-stats">
           <div className="equipment-stat">
             <div className="stat-icon red">
-              <Users size={22} />
+              <Users size={20} />
             </div>
 
             <div>
@@ -252,7 +252,7 @@ export default function StaffPage() {
                             title="Edit"
                             type="button"
                           >
-                            <Pencil size={17} />
+                           ✎
                           </button>
 
                           <button
@@ -261,7 +261,7 @@ export default function StaffPage() {
                             title="Delete"
                             type="button"
                           >
-                            <Trash2 size={17} />
+                            <Trash2 size={17} style={{paddingRight:'3px', paddingTop:'2px'}}/>
                           </button>
                         </div>
                       </td>

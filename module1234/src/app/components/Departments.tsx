@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
+import { Users, Pencil, Trash2, Plus, Search, Building2 } from "lucide-react";
 
 interface Department {
   id: number;
@@ -25,39 +26,43 @@ export default function Departments() {
   const [editId, setEditId] = useState<number | null>(null);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!name.trim() || !leadName.trim()) return;
-
-    if (editId !== null) {
-      setDepartments(
-        departments.map((dept) =>
-          dept.id === editId
-            ? { ...dept, name, leadName }
-            : dept
-        )
-      );
-      setEditId(null);
-    } else {
-      const newDepartment: Department = {
-        id: Date.now(),
-        name,
-        leadName,
-      };
-
-      setDepartments([...departments, newDepartment]);
-    }
-
-    setName("");
-    setLeadName("");
+  if (!name.trim() || !leadName.trim()) {
+    alert("Please fill in all fields");
+    return;
   }
 
-  function handleEdit(dept: Department) {
-    setEditId(dept.id);
-    setName(dept.name);
-    setLeadName(dept.leadName);
+  if (editId !== null) {
+    // Update existing department
+    setDepartments(
+      departments.map((dept) =>
+        dept.id === editId
+          ? { ...dept, name, leadName }
+          : dept
+      )
+    );
+  } else {
+    // Add new department
+    const newDepartment: Department = {
+      id: Date.now(),
+      name: name.trim(),
+      leadName: leadName.trim(),
+    };
+
+    setDepartments([...departments, newDepartment]);
   }
 
+  // Close popup after saving
+  closeModal();
+}
+
+ function handleEdit(dept: Department) {
+  setEditId(dept.id);
+  setName(dept.name);
+  setLeadName(dept.leadName);
+  setShowModal(true);
+}
   function handleDelete(id: number) {
     if (window.confirm("Are you sure you want to delete this department?")) {
       setDepartments(departments.filter((dept) => dept.id !== id));
@@ -69,6 +74,19 @@ export default function Departments() {
     setName("");
     setLeadName("");
   }
+  const [showModal, setShowModal] = useState(false);
+  function openAdd() {
+  setEditId(null);
+  setName("");
+  setLeadName("");
+  setShowModal(true);
+}
+function closeModal() {
+  setShowModal(false);
+  setEditId(null);
+  setName("");
+  setLeadName("");
+}
 
   const filteredDepartments = departments.filter(
     (dept) =>
@@ -80,6 +98,69 @@ export default function Departments() {
     <div className="app-container">
       <Sidebar />
 
+{showModal && (
+  <div className="dept-modal-overlay" onClick={closeModal}>
+    <div
+      className="dept-modal"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="dept-modal-header">
+        <div>
+          <h2>
+            {editId !== null ? "Edit Department" : "Add Department"}
+          </h2>
+          <p>Enter department information below.</p>
+        </div>
+
+        <button type="button" onClick={closeModal}>
+          X
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit}>
+        <div className="dept-modal-body">
+          <div className="dept-field">
+            <label>Department Name</label>
+            <input
+              type="text"
+              placeholder="Enter department name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="dept-field">
+            <label>Department Lead</label>
+            <input
+              type="text"
+              placeholder="Enter lead name"
+              value={leadName}
+              onChange={(e) => setLeadName(e.target.value)}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="dept-modal-footer">
+          <button
+            type="button"
+            className="dept-cancel-btn"
+            onClick={closeModal}
+          >
+            Cancel
+          </button>
+
+          <button type="submit" className="dept-save-btn">
+            {editId !== null ? "Update Department" : "Save Department"}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+)}
+
+
       <main className="main-content">
         <Navbar />
 
@@ -88,71 +169,39 @@ export default function Departments() {
             <div>
               <h1>Departments</h1>
             </div>
-
-            <span className="dept-total">
-              Total: {departments.length}
-            </span>
+ <button className="primary-btn"  onClick={openAdd}>
+  ＋
+  Add Department
+</button>
           </div>
+  <section className="equipment-stats">
+          <div className="equipment-stat">
+            <div className="stat-icon red">
+              <Building2 size={20} />
+            </div>
 
-          <div className="dept-card">
-            <h2>
-              {editId !== null ? "Edit Department" : "Add Department"}
-            </h2>
-
-            <form onSubmit={handleSubmit} className="dept-form">
-              <div className="dept-field">
-                <label>Department Name</label>
-                <input
-                  type="text"
-                  placeholder="Enter department name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="dept-field">
-                <label>Department Lead</label>
-                <input
-                  type="text"
-                  placeholder="Enter lead name"
-                  value={leadName}
-                  onChange={(e) => setLeadName(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="dept-form-actions">
-                <button type="submit" className="dept-add-btn">
-                  {editId !== null ? "Update Department" : "+ Add Department"}
-                </button>
-
-                {editId !== null && (
-                  <button
-                    type="button"
-                    className="dept-cancel-btn"
-                    onClick={handleCancel}
-                  >
-                    Cancel
-                  </button>
-                )}
-              </div>
-            </form>
+            <div>
+              <p>Total Department</p>
+              <strong>{departments.length}</strong>
+            </div>
           </div>
+        </section>
+
+        
 
           <div className="dept-card">
             <div className="dept-table-heading">
               <div>
                 <h2>Department List</h2>
               </div>
-
+<div className="table-search">⌕ 
               <input
-                className="dept-search"
+              
                 type="text"
                 placeholder="Search department..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-              />
+              /></div>
             </div>
 
             <div className="dept-table-wrapper">
@@ -174,19 +223,23 @@ export default function Departments() {
                         <td><strong>{dept.name}</strong></td>
                         <td>{dept.leadName}</td>
                         <td>
-                          <div className="dept-actions">
+                          <div className="action-buttons">
                             <button
-                              className="dept-edit-btn"
+                             
                               onClick={() => handleEdit(dept)}
+                               title="Edit"
+                               aria-label="Edit equipment"
                             >
-                              Edit
+                            ✎
                             </button>
-
                             <button
-                              className="dept-delete-btn"
+                              // className="delete-action"
                               onClick={() => handleDelete(dept.id)}
+                               title="Delete"
+                               aria-label="Delete equipment"
+                          
                             >
-                              Delete
+                           <Trash2 size={17}style={{paddingRight:'3px', paddingTop:'2px'}} />
                             </button>
                           </div>
                         </td>
