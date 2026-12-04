@@ -64,14 +64,14 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="dashboard-card">
-  <div className="dashboard-icon icon-maintenance">
-    <Wrench size={24} />
-  </div>
-  <div>
-    <p>Maintenance</p>
-    <h2>6</h2>
-  </div>
-</div>
+              <div className="dashboard-icon icon-maintenance">
+                <Wrench size={24} />
+              </div>
+              <div>
+                <p>Maintenance</p>
+                <h2>6</h2>
+              </div>
+            </div>
 
           </div>
         </div>

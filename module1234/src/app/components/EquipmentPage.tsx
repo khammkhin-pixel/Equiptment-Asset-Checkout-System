@@ -1,9 +1,9 @@
- "use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
-import { Users, Pencil, Trash2, Plus, Search,Laptop} from "lucide-react";
+import { Users, Pencil, Trash2, Plus, Search, Laptop } from "lucide-react";
 
 type Equipment = {
   id: number;
@@ -79,7 +79,7 @@ export default function EquipmentPage() {
         </div>
 
         <section className="equipment-stats">
-          <div className="equipment-stat"><div className="stat-icon red"><Laptop size={20}/></div><div><p>Total Equipment</p><strong>{counts.total}</strong></div></div>
+          <div className="equipment-stat"><div className="stat-icon red"><Laptop size={20} /></div><div><p>Total Equipment</p><strong>{counts.total}</strong></div></div>
           <div className="equipment-stat"><div className="stat-icon green">✓</div><div><p>Available</p><strong>{counts.available}</strong></div></div>
           <div className="equipment-stat"><div className="stat-icon orange">↗</div><div><p>Checked Out</p><strong>{counts.checked}</strong></div></div>
           <div className="equipment-stat"><div className="stat-icon gray">⚙</div><div><p>Maintenance</p><strong>{counts.maintenance}</strong></div></div>
@@ -105,7 +105,7 @@ export default function EquipmentPage() {
                   <td className="serial">{item.serialNumber}</td><td>{item.categoryId}</td>
                   <td><span className={`status-pill ${item.status}`}>{item.status === "checked-out" ? "Checked Out" : item.status[0].toUpperCase() + item.status.slice(1)}</span></td>
                   <td>{item.assignedToMemberId}</td>
-                  <td><div className="action-buttons"><button onClick={() => openEdit(item)} aria-label="Edit equipment" title="Edit">✎</button><button className="delete-action" onClick={() => removeItem(item.id)} aria-label="Delete equipment" title="Delete"><Trash2 size={17}style={{paddingRight:'3px', paddingTop:'2px'}} /></button></div></td>
+                  <td><div className="action-buttons"><button onClick={() => openEdit(item)} aria-label="Edit equipment" title="Edit">✎</button><button className="delete-action" onClick={() => removeItem(item.id)} aria-label="Delete equipment" title="Delete"><Trash2 size={17} style={{ paddingRight: '3px', paddingTop: '2px' }} /></button></div></td>
                 </tr>)}
                 {filtered.length === 0 && <tr><td colSpan={6} className="empty-row">No equipment found. Try another search or add equipment.</td></tr>}
               </tbody>
@@ -121,7 +121,7 @@ export default function EquipmentPage() {
           <label>Equipment Name<input required value={form.itemName} onChange={(e) => setForm({ ...form, itemName: e.target.value })} placeholder="e.g. Dell Latitude 5440" /></label>
           <label>Serial Number<input required value={form.serialNumber} onChange={(e) => setForm({ ...form, serialNumber: e.target.value })} placeholder="e.g. EQ-2026-005" /></label>
           <div className="form-two"><label>Category<select value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })}><option>Laptop</option><option>Desktop</option><option>Camera</option><option>Projector</option><option>Accessory</option><option>Other</option></select></label>
-          <label>Status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Equipment["status"] })}><option value="available">Available</option><option value="checked-out">Checked Out</option><option value="maintenance">Maintenance</option></select></label></div>
+            <label>Status<select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as Equipment["status"] })}><option value="available">Available</option><option value="checked-out">Checked Out</option><option value="maintenance">Maintenance</option></select></label></div>
           {form.status === "checked-out" && <label>Assigned To Member ID<input value={form.assignedToMemberId} onChange={(e) => setForm({ ...form, assignedToMemberId: e.target.value })} placeholder="e.g. STF-001" /></label>}
           <div className="modal-actions"><button type="button" className="cancel-btn" onClick={() => setModal(false)}>Cancel</button><button type="submit" className="primary-btn">{editingId === null ? "Add Equipment" : "Save Changes"}</button></div>
         </form>
