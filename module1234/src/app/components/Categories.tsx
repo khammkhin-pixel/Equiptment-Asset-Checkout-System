@@ -79,10 +79,10 @@ export default function Categories() {
         prev.map((category) =>
           category.id === editId
             ? {
-                ...category,
-                name: name.trim(),
-                description: description.trim(),
-              }
+              ...category,
+              name: name.trim(),
+              description: description.trim(),
+            }
             : category
         )
       );
@@ -145,10 +145,10 @@ export default function Categories() {
           {/* Page Heading */}
           <div className="category-heading">
             <div>
-             
+
               <h1>Categories</h1>
 
-             
+
             </div>
 
             <button
@@ -173,37 +173,6 @@ export default function Categories() {
                 <h2>{categories.length}</h2>
               </div>
             </div>
-
-            <div className="category-stat-card">
-              <div className="category-stat-icon green">
-                <Tags size={22} />
-              </div>
-              <div>
-                <p>With Description</p>
-                <h2>{withDescription}</h2>
-              </div>
-            </div>
-
-            <div className="category-stat-card">
-              <div className="category-stat-icon orange">
-                <Tags size={22} />
-              </div>
-              <div>
-                <p>Without Description</p>
-                <h2>{withoutDescription}</h2>
-              </div>
-            </div>
-
-            <div className="category-stat-card">
-              <div className="category-stat-icon blue">
-                <Search size={22} />
-              </div>
-              <div>
-                <p>Search Results</p>
-                <h2>{filteredCategories.length}</h2>
-              </div>
-            </div>
-
           </section>
 
           {/* Category Table */}
@@ -212,7 +181,7 @@ export default function Categories() {
             <div className="category-table-heading">
               <div>
                 <h2>Category List</h2>
-              
+
               </div>
 
               <div className="category-search">
