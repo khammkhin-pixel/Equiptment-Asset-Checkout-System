@@ -9,6 +9,7 @@ import {
   TrendingUp,
   Wrench,
 } from "lucide-react";
+
 export default function Dashboard() {
   return (
     <div className="app-container">

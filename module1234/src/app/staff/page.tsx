@@ -172,7 +172,7 @@ export default function StaffPage() {
           </div>
 
           <button className="primary-btn" onClick={openAdd}>
-            <Plus size={18} />
+           ＋
             Add Staff
           </button>
         </div>
