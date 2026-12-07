@@ -3,13 +3,13 @@
 import Link from "next/link";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
-import { Tags, Building2, Users, Laptop, ArrowUpRight, } from "lucide-react";
+import { Tags, Building2, Users, Laptop, ArrowUpRight } from "lucide-react";
 
 const dashboardLinks = [
   {
     title: "Total Categories",
     value: "04",
-
+    
     href: "/categories",
     icon: Tags,
     iconClass: "icon-red",
@@ -17,7 +17,7 @@ const dashboardLinks = [
   {
     title: "Total Departments",
     value: "04",
-   
+    
     href: "/departments",
     icon: Building2,
     iconClass: "icon-green",
@@ -25,7 +25,7 @@ const dashboardLinks = [
   {
     title: "Total Staff",
     value: "05",
-  
+    
     href: "/staff",
     icon: Users,
     iconClass: "icon-orange",
@@ -33,7 +33,7 @@ const dashboardLinks = [
   {
     title: "Total Equipment",
     value: "04",
-  
+    
     href: "/equipment",
     icon: Laptop,
     iconClass: "icon-maintenance",
@@ -74,7 +74,7 @@ export default function Dashboard() {
                   <div className="dashboard-card-copy">
                     <p>{item.title}</p>
                     <h2>{item.value}</h2>
-                    {/* <span>{item.description}</span> */}
+                    <span>{item.description}</span>
                   </div>
                   <ArrowUpRight className="dashboard-card-arrow" size={18} />
                 </Link>
