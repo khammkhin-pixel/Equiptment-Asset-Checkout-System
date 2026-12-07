@@ -109,7 +109,7 @@ export default function EquipmentPage() {
                             <button
                               type="button"
                               className="category-edit-btn"
-                              onClick={() => handleEdit(category)}
+                              onClick={() => openEdit(item)}
                               title="Edit"
                             >
                               <Pencil size={16} />
@@ -118,7 +118,7 @@ export default function EquipmentPage() {
                             <button
                               type="button"
                               className="category-delete-btn"
-                              onClick={() => handleDelete(category.id)}
+                              onClick={() => removeItem(item.id)}
                               title="Delete "
                             >
                               <Trash2 size={16} />
