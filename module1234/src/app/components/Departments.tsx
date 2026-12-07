@@ -14,10 +14,11 @@ interface Department {
 
 export default function Departments() {
   const [departments, setDepartments] = useState<Department[]>([
-    { id: 1, name: "IT Department", leadName: "John Smith" },
-    { id: 2, name: "HR Department", leadName: "Mary Johnson" },
-    { id: 3, name: "Finance Department", leadName: "David Lee" },
-    { id: 4, name: "Marketing Department", leadName: "Sarah Brown" },
+    { id: 1, name: "IT ", leadName: "John Smith" },
+    { id: 2, name: "Human Resources", leadName: "Mary Johnson" },
+    { id: 3, name: "Finance ", leadName: "David Lee" },
+    { id: 4, name: "Engineering", leadName: "Sarah Brown" },
+     { id: 5, name: "Marketing", leadName: "Alice" },
   ]);
 
   const [name, setName] = useState("");

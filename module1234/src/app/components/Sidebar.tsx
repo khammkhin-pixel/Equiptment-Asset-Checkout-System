@@ -40,6 +40,11 @@ const menuItems = [
     path: "/equipment",
     icon: Laptop,
   },
+  {
+    name: "Maintenance",
+    path: "/Maintenance",
+    icon: Settings,
+  },
 ];
 
 export default function Sidebar() {

@@ -1,5 +1,5 @@
 "use client";
-
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
@@ -74,7 +74,7 @@ export default function Dashboard() {
                   <div className="dashboard-card-copy">
                     <p>{item.title}</p>
                     <h2>{item.value}</h2>
-                    <span>{item.description}</span>
+                  
                   </div>
                   <ArrowUpRight className="dashboard-card-arrow" size={18} />
                 </Link>
