@@ -287,24 +287,19 @@ export default function MaintenancePage() {
               </h2>
 
               <div className="flex shrink-0 items-center gap-2.5">
-                <div className="relative">
-                  <Search
-                    size={14}
-                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400"
-                  />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search equipment..."
-                    className="w-52 rounded-lg border border-stone-200 bg-stone-50/70 py-1.5 pr-3 pl-8 text-xs text-stone-700 placeholder:text-stone-400 focus:border-stone-300 focus:bg-white focus:outline-none"
-                  />
-                </div>
+               <div className="table-search">⌕ 
+              <input
+              
+                type="text"
+                placeholder="Search eqiuptment..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              /></div>
 
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="shrink-0 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 focus:border-stone-300 focus:outline-none"
+                  className="shrink-0 rounded-lg border border-stone-200 bg-white px-3 py-1 text-s text-stone-700 focus:border-stone-300 focus:outline-none"
                 >
                   <option>All Status</option>
                   <option>In Progress</option>
