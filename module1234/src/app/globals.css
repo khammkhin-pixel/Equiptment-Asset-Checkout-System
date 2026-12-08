@@ -1631,6 +1631,12 @@ button {
     width: 100%;
   }
 }
+.field-error {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: 500;
+}
 
 @theme inline {
   --font-heading: var(--font-sans);

@@ -2,9 +2,11 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { Users, Pencil, Trash2, Plus, Search } from "lucide-react";
+import { staffSchema } from "@/lib/staffSchema";
 
 import Sidebar from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,7 +30,6 @@ type Staff = {
   departmentId: number;
 };
 
-// Sample departments for the dropdown
 const departments: Department[] = [
   { id: 1, name: "Engineering" },
   { id: 2, name: "Human Resources" },
@@ -36,7 +37,6 @@ const departments: Department[] = [
   { id: 4, name: "Marketing" },
 ];
 
-// Sample staff records
 const initialStaff: Staff[] = [
   {
     id: 1,
@@ -84,6 +84,13 @@ export default function StaffPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState(emptyForm);
 
+  // Zod validation errors
+  const [errors, setErrors] = useState<{
+    fullName?: string;
+    email?: string;
+    departmentId?: string;
+  }>({});
+
   // Search staff
   const filteredStaff = useMemo(() => {
     const query = search.toLowerCase();
@@ -105,6 +112,7 @@ export default function StaffPage() {
   function openAdd() {
     setEditingId(null);
     setForm(emptyForm);
+    setErrors({});
     setModal(true);
   }
 
@@ -118,23 +126,44 @@ export default function StaffPage() {
       departmentId: String(member.departmentId),
     });
 
+    setErrors({});
     setModal(true);
   }
 
-  // Save Staff
+  // Save Staff with Zod validation
   function saveStaff(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    // Validate form data using Zod
+    const result = staffSchema.safeParse(form);
+
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+
+      setErrors({
+        fullName: fieldErrors.fullName?.[0],
+        email: fieldErrors.email?.[0],
+        departmentId: fieldErrors.departmentId?.[0],
+      });
+
+      return;
+    }
+
+    // Clear errors if validation succeeds
+    setErrors({});
 
     const staffData: Staff = {
       id:
         editingId !== null
           ? editingId
           : Math.max(0, ...staff.map((x) => x.id)) + 1,
-      fullName: form.fullName.trim(),
-      email: form.email.trim(),
-      departmentId: Number(form.departmentId),
+
+      fullName: result.data.fullName,
+      email: result.data.email,
+      departmentId: Number(result.data.departmentId),
     };
 
+    // Update existing staff
     if (editingId !== null) {
       setStaff((prev) =>
         prev.map((x) =>
@@ -142,12 +171,14 @@ export default function StaffPage() {
         )
       );
     } else {
+      // Add new staff
       setStaff((prev) => [staffData, ...prev]);
     }
 
     setModal(false);
     setForm(emptyForm);
     setEditingId(null);
+    setErrors({});
   }
 
   // Delete Staff
@@ -161,6 +192,14 @@ export default function StaffPage() {
     }
   }
 
+  // Close modal
+  function closeModal() {
+    setModal(false);
+    setForm(emptyForm);
+    setEditingId(null);
+    setErrors({});
+  }
+
   return (
     <div className="app-container">
       <Sidebar />
@@ -171,19 +210,11 @@ export default function StaffPage() {
         {/* Page Heading */}
         <div className="equipment-heading">
           <div>
-            {/* <div className="breadcrumb">
-              Dashboard <span>/</span> Staff / Borrowers
-            </div> */}
-
             <h1 className="page-title">Staff / Borrowers</h1>
-
-            {/* <p className="page-description">
-              Manage your office staff members and departments.
-            </p> */}
           </div>
 
           <button className="primary-btn" onClick={openAdd}>
-           ＋
+            ＋
             Add Staff
           </button>
         </div>
@@ -258,23 +289,24 @@ export default function StaffPage() {
 
                       <td>
                         <div className="category-actions">
-                            <button
-                              type="button"
-                              className="category-edit-btn"
-                              onClick={() => openEdit(member)}
-                              title="Edit "
-                            >
-                              <Pencil size={16} />
-                            </button>
+                          <button
+                            type="button"
+                            className="category-edit-btn"
+                            onClick={() => openEdit(member)}
+                            title="Edit Staff"
+                          >
+                            <Pencil size={16} />
+                          </button>
 
-                           <button
-  onClick={() => setDeleteId(member.id)}
-  className="category-delete-btn"
-  title="Delete Staff"
->
-  <Trash2 size={16} />
-</button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteId(member.id)}
+                            className="category-delete-btn"
+                            title="Delete Staff"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -303,13 +335,14 @@ export default function StaffPage() {
             className="modal-backdrop"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) {
-                setModal(false);
+                closeModal();
               }
             }}
           >
             <form
               className="equipment-modal"
               onSubmit={saveStaff}
+              noValidate
             >
               <div className="modal-heading">
                 <div>
@@ -325,59 +358,88 @@ export default function StaffPage() {
                 <button
                   type="button"
                   className="close-modal"
-                  onClick={() => setModal(false)}
+                  onClick={closeModal}
                 >
                   ×
                 </button>
               </div>
 
+              {/* Full Name */}
               <label>
                 Full Name
 
                 <input
                   type="text"
                   name="fullName"
-                  required
                   placeholder="Enter staff full name"
                   value={form.fullName}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setForm({
                       ...form,
                       fullName: e.target.value,
-                    })
-                  }
+                    });
+
+                    setErrors((prev) => ({
+                      ...prev,
+                      fullName: undefined,
+                    }));
+                  }}
                 />
+
+                {errors.fullName && (
+                  <p className="field-error">
+                    {errors.fullName}
+                  </p>
+                )}
               </label>
 
+              {/* Email */}
               <label>
                 Email
 
                 <input
                   type="email"
-                  required
+                  name="email"
                   placeholder="Enter email address"
                   value={form.email}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setForm({
                       ...form,
                       email: e.target.value,
-                    })
-                  }
+                    });
+
+                    setErrors((prev) => ({
+                      ...prev,
+                      email: undefined,
+                    }));
+                  }}
                 />
+
+                {errors.email && (
+                  <p className="field-error">
+                    {errors.email}
+                  </p>
+                )}
               </label>
 
+              {/* Department */}
               <label>
                 Department
 
                 <select
-                  required
+                  name="departmentId"
                   value={form.departmentId}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setForm({
                       ...form,
                       departmentId: e.target.value,
-                    })
-                  }
+                    });
+
+                    setErrors((prev) => ({
+                      ...prev,
+                      departmentId: undefined,
+                    }));
+                  }}
                 >
                   <option value="">Select Department</option>
 
@@ -390,13 +452,20 @@ export default function StaffPage() {
                     </option>
                   ))}
                 </select>
+
+                {errors.departmentId && (
+                  <p className="field-error">
+                    {errors.departmentId}
+                  </p>
+                )}
               </label>
 
+              {/* Modal Buttons */}
               <div className="modal-actions">
                 <button
                   type="button"
                   className="cancel-btn"
-                  onClick={() => setModal(false)}
+                  onClick={closeModal}
                 >
                   Cancel
                 </button>
@@ -410,45 +479,50 @@ export default function StaffPage() {
             </form>
           </div>
         )}
+
+        {/* Delete Confirmation Dialog */}
         <AlertDialog
-  open={deleteId !== null}
-  onOpenChange={(open) => {
-    if (!open) setDeleteId(null);
-  }}
->
-  <AlertDialogContent>
-    <AlertDialogHeader>
-      <AlertDialogTitle>
-        Are you sure?
-      </AlertDialogTitle>
+          open={deleteId !== null}
+          onOpenChange={(open) => {
+            if (!open) setDeleteId(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                Are you sure?
+              </AlertDialogTitle>
 
-      <AlertDialogDescription>
-        Do you want to delete this staff member?
-        This action cannot be undone.
-      </AlertDialogDescription>
-    </AlertDialogHeader>
+              <AlertDialogDescription>
+                Do you want to delete this staff member?
+                This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
 
-    <AlertDialogFooter>
-      <AlertDialogCancel>
-        Cancel
-      </AlertDialogCancel>
+            <AlertDialogFooter>
+              <AlertDialogCancel>
+                Cancel
+              </AlertDialogCancel>
 
-      <AlertDialogAction
-        className="bg-red-600 hover:bg-red-700"
-        onClick={() => {
-          if (deleteId !== null) {
-            setStaff((prev) =>
-              prev.filter((member) => member.id !== deleteId)
-            );
-          }
-          setDeleteId(null);
-        }}
-      >
-        Delete
-      </AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
+              <AlertDialogAction
+                className="bg-red-600 hover:bg-red-700"
+                onClick={() => {
+                  if (deleteId !== null) {
+                    setStaff((prev) =>
+                      prev.filter(
+                        (member) => member.id !== deleteId
+                      )
+                    );
+                  }
+
+                  setDeleteId(null);
+                }}
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </main>
     </div>
   );
