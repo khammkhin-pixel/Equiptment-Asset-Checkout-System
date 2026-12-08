@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
-import { Tags, Building2, Users, Laptop, ArrowUpRight } from "lucide-react";
+import { Tags, Building2, Users, Laptop, ArrowUpRight, Settings } from "lucide-react";
 
 const dashboardLinks = [
   {
@@ -37,6 +37,14 @@ const dashboardLinks = [
     href: "/equipment",
     icon: Laptop,
     iconClass: "icon-maintenance",
+  },
+   {
+    title: "Total Maintenance",
+    value: "05",
+    
+    href: "/maintenance",
+    icon: Settings,
+    iconClass: "icon-Settings",
   },
 ];
 
