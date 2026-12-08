@@ -29,12 +29,8 @@ interface Category {
   description: string;
 }
 
-<<<<<<< Updated upstream
-const baseCategorySchema = z.object({
-=======
 // Zod Validation Schema
-const categorySchema = z.object({
->>>>>>> Stashed changes
+const baseCategorySchema = z.object({
   name: z
     .string()
     .trim()
@@ -47,14 +43,13 @@ const categorySchema = z.object({
     .max(200, "Description must be 200 characters or less."),
 });
 
-<<<<<<< Updated upstream
 // Duplicate Category Name စစ်ဆေးရန် Schema Generator
 function createCategorySchema(
   existingCategories: Category[],
   editId: number | null
 ) {
   return baseCategorySchema.superRefine((data, ctx) => {
-    const normalizedInput = data.name.toLowerCase();
+    const normalizedInput = data.name.trim().toLowerCase();
 
     const isDuplicate = existingCategories.some(
       (category) =>
@@ -73,9 +68,6 @@ function createCategorySchema(
 }
 
 type CategoryFormData = z.infer<typeof baseCategorySchema>;
-=======
-type CategoryFormData = z.infer<typeof categorySchema>;
->>>>>>> Stashed changes
 type FormErrors = Partial<Record<keyof CategoryFormData, string>>;
 
 export default function Categories() {
@@ -132,10 +124,7 @@ export default function Categories() {
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-<<<<<<< Updated upstream
     const categorySchema = createCategorySchema(categories, editId);
-=======
->>>>>>> Stashed changes
     const result = categorySchema.safeParse({
       name,
       description,
@@ -161,17 +150,10 @@ export default function Categories() {
         prev.map((category) =>
           category.id === editId
             ? {
-<<<<<<< Updated upstream
                 ...category,
                 name: validatedData.name,
                 description: validatedData.description,
               }
-=======
-              ...category,
-              name: validatedData.name,
-              description: validatedData.description,
-            }
->>>>>>> Stashed changes
             : category
         )
       );
