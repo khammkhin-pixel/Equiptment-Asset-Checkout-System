@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useState } from "react";
+import { z } from "zod";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import {
@@ -12,12 +12,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-
-interface Category {
-  id: number;
-  name: string;
-  description: string;
-}
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +22,30 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
+interface Category {
+  id: number;
+  name: string;
+  description: string;
+}
+
+// Zod Validation Schema
+const categorySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Category name is required.")
+    .min(2, "Category name must be at least 2 characters.")
+    .max(50, "Category name must be 50 characters or less."),
+  description: z
+    .string()
+    .trim()
+    .max(200, "Description must be 200 characters or less."),
+});
+
+type CategoryFormData = z.infer<typeof categorySchema>;
+type FormErrors = Partial<Record<keyof CategoryFormData, string>>;
+
 export default function Categories() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [categories, setCategories] = useState<Category[]>([
@@ -55,6 +73,7 @@ export default function Categories() {
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [errors, setErrors] = useState<FormErrors>({});
   const [search, setSearch] = useState("");
   const [editId, setEditId] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
@@ -64,6 +83,7 @@ export default function Categories() {
     setEditId(null);
     setName("");
     setDescription("");
+    setErrors({});
     setShowModal(true);
   }
 
@@ -73,16 +93,32 @@ export default function Categories() {
     setEditId(null);
     setName("");
     setDescription("");
+    setErrors({});
   }
 
-  // Add or Update Category
+  // Add or Update Category with Zod Validation
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!name.trim()) {
-      alert("Please enter category name");
+    const result = categorySchema.safeParse({
+      name,
+      description,
+    });
+
+    if (!result.success) {
+      const fieldErrors: FormErrors = {};
+      for (const issue of result.error.issues) {
+        const field = issue.path[0] as keyof CategoryFormData | undefined;
+        if (field && !fieldErrors[field]) {
+          fieldErrors[field] = issue.message;
+        }
+      }
+      setErrors(fieldErrors);
       return;
     }
+
+    setErrors({});
+    const validatedData = result.data;
 
     if (editId !== null) {
       setCategories((prev) =>
@@ -90,8 +126,8 @@ export default function Categories() {
           category.id === editId
             ? {
               ...category,
-              name: name.trim(),
-              description: description.trim(),
+              name: validatedData.name,
+              description: validatedData.description,
             }
             : category
         )
@@ -99,8 +135,8 @@ export default function Categories() {
     } else {
       const newCategory: Category = {
         id: Date.now(),
-        name: name.trim(),
-        description: description.trim(),
+        name: validatedData.name,
+        description: validatedData.description,
       };
 
       setCategories((prev) => [...prev, newCategory]);
@@ -114,20 +150,8 @@ export default function Categories() {
     setEditId(category.id);
     setName(category.name);
     setDescription(category.description);
+    setErrors({});
     setShowModal(true);
-  }
-
-  // Delete Category
-  function handleDelete(id: number) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this category?"
-    );
-
-    if (confirmed) {
-      setCategories((prev) =>
-        prev.filter((category) => category.id !== id)
-      );
-    }
   }
 
   // Search
@@ -137,12 +161,6 @@ export default function Categories() {
       category.description.toLowerCase().includes(search.toLowerCase())
   );
 
-  const withDescription = categories.filter(
-    (category) => category.description.trim() !== ""
-  ).length;
-
-  const withoutDescription = categories.length - withDescription;
-
   return (
     <div className="app-container">
       <Sidebar />
@@ -151,14 +169,10 @@ export default function Categories() {
         <Navbar />
 
         <div className="category-page">
-
           {/* Page Heading */}
           <div className="category-heading">
             <div>
-
               <h1>Categories</h1>
-
-
             </div>
 
             <button
@@ -173,7 +187,6 @@ export default function Categories() {
 
           {/* Statistics Cards */}
           <section className="category-stats-grid">
-
             <div className="category-stat-card">
               <div className="category-stat-icon red">
                 <Tags size={22} />
@@ -187,11 +200,9 @@ export default function Categories() {
 
           {/* Category Table */}
           <div className="category-card">
-
             <div className="category-table-heading">
               <div>
                 <h2>Category List</h2>
-
               </div>
 
               <div className="category-search">
@@ -239,18 +250,19 @@ export default function Categories() {
                               type="button"
                               className="category-edit-btn"
                               onClick={() => handleEdit(category)}
-                              title="Edit "
+                              title="Edit"
                             >
                               <Pencil size={16} />
                             </button>
 
                             <button
-    onClick={() => setDeleteId(category.id)}
-    className="category-delete-btn"
-  >
-    <Trash2 size={16} />
-  </button>
-                         
+                              type="button"
+                              onClick={() => setDeleteId(category.id)}
+                              className="category-delete-btn"
+                              title="Delete"
+                            >
+                              <Trash2 size={16} />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -270,15 +282,11 @@ export default function Categories() {
               Showing <strong>{filteredCategories.length}</strong> of{" "}
               <strong>{categories.length}</strong> category records
             </div>
-
           </div>
 
           {/* Add / Edit Modal */}
           {showModal && (
-            <div
-              className="category-modal-overlay"
-              onClick={closeModal}
-            >
+            <div className="category-modal-overlay" onClick={closeModal}>
               <div
                 className="category-modal"
                 onClick={(e) => e.stopPropagation()}
@@ -286,9 +294,7 @@ export default function Categories() {
                 <div className="category-modal-header">
                   <div>
                     <h2>
-                      {editId !== null
-                        ? "Edit Category"
-                        : "Add Category"}
+                      {editId !== null ? "Edit Category" : "Add Category"}
                     </h2>
                     <p>Enter category information below.</p>
                   </div>
@@ -302,32 +308,54 @@ export default function Categories() {
                   </button>
                 </div>
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} noValidate>
                   <div className="category-modal-body">
-
                     <div className="category-field">
-                      <label>Category Name</label>
+                      <label htmlFor="category-name">Category Name</label>
                       <input
+                        id="category-name"
                         type="text"
                         placeholder="Enter category name"
                         value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          if (errors.name) {
+                            setErrors((prev) => ({ ...prev, name: undefined }));
+                          }
+                        }}
+                        aria-invalid={!!errors.name}
                       />
+                      {errors.name && (
+                        <p className="mt-1 text-sm text-red-600">
+                          {errors.name}
+                        </p>
+                      )}
                     </div>
 
                     <div className="category-field">
-                      <label>Description</label>
+                      <label htmlFor="category-description">Description</label>
                       <textarea
+                        id="category-description"
                         placeholder="Enter category description"
                         rows={4}
                         value={description}
-                        onChange={(e) =>
-                          setDescription(e.target.value)
-                        }
+                        onChange={(e) => {
+                          setDescription(e.target.value);
+                          if (errors.description) {
+                            setErrors((prev) => ({
+                              ...prev,
+                              description: undefined,
+                            }));
+                          }
+                        }}
+                        aria-invalid={!!errors.description}
                       />
+                      {errors.description && (
+                        <p className="mt-1 text-sm text-red-600">
+                          {errors.description}
+                        </p>
+                      )}
                     </div>
-
                   </div>
 
                   <div className="category-modal-footer">
@@ -339,57 +367,50 @@ export default function Categories() {
                       Cancel
                     </button>
 
-                    <button
-                      type="submit"
-                      className="category-save-btn"
-                    >
-                      {editId !== null
-                        ? "Update Category"
-                        : "Save Category"}
+                    <button type="submit" className="category-save-btn">
+                      {editId !== null ? "Update Category" : "Save Category"}
                     </button>
                   </div>
                 </form>
               </div>
             </div>
           )}
+
           <AlertDialog
-  open={deleteId !== null}
-  onOpenChange={(open) => {
-    if (!open) setDeleteId(null);
-  }}
->
-  <AlertDialogContent>
-    <AlertDialogHeader>
-      <AlertDialogTitle>
-        Are you sure?
-      </AlertDialogTitle>
+            open={deleteId !== null}
+            onOpenChange={(open) => {
+              if (!open) setDeleteId(null);
+            }}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
 
-      <AlertDialogDescription>
-        Do you want to delete this category?
-        This action cannot be undone.
-      </AlertDialogDescription>
-    </AlertDialogHeader>
+                <AlertDialogDescription>
+                  Do you want to delete this category? This action cannot be
+                  undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
 
-    <AlertDialogFooter>
-      <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
 
-      <AlertDialogAction
-        className="bg-red-600 hover:bg-red-700"
-        onClick={() => {
-          if (deleteId !== null) {
-            setCategories((prev) =>
-              prev.filter((item) => item.id !== deleteId)
-            );
-          }
-          setDeleteId(null);
-        }}
-      >
-        Delete
-      </AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
-
+                <AlertDialogAction
+                  className="bg-red-600 hover:bg-red-700"
+                  onClick={() => {
+                    if (deleteId !== null) {
+                      setCategories((prev) =>
+                        prev.filter((item) => item.id !== deleteId)
+                      );
+                    }
+                    setDeleteId(null);
+                  }}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </main>
     </div>
