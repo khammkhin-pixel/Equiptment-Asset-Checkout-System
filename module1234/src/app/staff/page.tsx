@@ -250,7 +250,7 @@ export default function StaffPage() {
                             <button
                               type="button"
                               className="category-edit-btn"
-                              onClick={() => handleEdit(member)}
+                              onClick={() => openEdit(member)}
                               title="Edit "
                             >
                               <Pencil size={16} />
@@ -259,7 +259,7 @@ export default function StaffPage() {
                             <button
                               type="button"
                               className="category-delete-btn"
-                              onClick={() => handleDelete(member.id)}
+                              onClick={() => deleteStaff(member.id)}
                               title="Delete "
                             >
                               <Trash2 size={16} />
