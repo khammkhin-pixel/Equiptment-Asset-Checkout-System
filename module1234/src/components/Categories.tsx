@@ -18,8 +18,18 @@ interface Category {
   name: string;
   description: string;
 }
-
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 export default function Categories() {
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [categories, setCategories] = useState<Category[]>([
     {
       id: 1,
@@ -235,13 +245,12 @@ export default function Categories() {
                             </button>
 
                             <button
-                              type="button"
-                              className="category-delete-btn"
-                              onClick={() => handleDelete(category.id)}
-                              title="Delete "
-                            >
-                              <Trash2 size={16} />
-                            </button>
+    onClick={() => setDeleteId(category.id)}
+    className="category-delete-btn"
+  >
+    <Trash2 size={16} />
+  </button>
+                         
                           </div>
                         </td>
                       </tr>
@@ -343,6 +352,43 @@ export default function Categories() {
               </div>
             </div>
           )}
+          <AlertDialog
+  open={deleteId !== null}
+  onOpenChange={(open) => {
+    if (!open) setDeleteId(null);
+  }}
+>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>
+        Are you sure?
+      </AlertDialogTitle>
+
+      <AlertDialogDescription>
+        Do you want to delete this category?
+        This action cannot be undone.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+
+    <AlertDialogFooter>
+      <AlertDialogCancel>Cancel</AlertDialogCancel>
+
+      <AlertDialogAction
+        className="bg-red-600 hover:bg-red-700"
+        onClick={() => {
+          if (deleteId !== null) {
+            setCategories((prev) =>
+              prev.filter((item) => item.id !== deleteId)
+            );
+          }
+          setDeleteId(null);
+        }}
+      >
+        Delete
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
 
         </div>
       </main>

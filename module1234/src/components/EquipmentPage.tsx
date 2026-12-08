@@ -4,6 +4,16 @@ import { useMemo, useState } from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import { Users, Pencil, Trash2, Plus, Search, Laptop } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type Equipment = {
   id: number;
@@ -24,6 +34,7 @@ const initialItems: Equipment[] = [
 const emptyForm = { serialNumber: "", itemName: "", categoryId: "Laptop", status: "available" as Equipment["status"], assignedToMemberId: "" };
 
 export default function EquipmentPage() {
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [items, setItems] = useState<Equipment[]>(initialItems);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -115,14 +126,13 @@ export default function EquipmentPage() {
                               <Pencil size={16} />
                             </button>
 
-                            <button
-                              type="button"
-                              className="category-delete-btn"
-                              onClick={() => removeItem(item.id)}
-                              title="Delete "
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                           <button
+  onClick={() => setDeleteId(item.id)}
+  className="category-delete-btn"
+  title="Delete Equipment"
+>
+  <Trash2 size={16} />
+</button>
                           </div></td>
                 </tr>)}
                 {filtered.length === 0 && <tr><td colSpan={6} className="empty-row">No equipment found. Try another search or add equipment.</td></tr>}
@@ -144,6 +154,45 @@ export default function EquipmentPage() {
           <div className="modal-actions"><button type="button" className="cancel-btn" onClick={() => setModal(false)}>Cancel</button><button type="submit" className="primary-btn">{editingId === null ? "Add Equipment" : "Save Changes"}</button></div>
         </form>
       </div>}
+      <AlertDialog
+  open={deleteId !== null}
+  onOpenChange={(open) => {
+    if (!open) setDeleteId(null);
+  }}
+>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>
+        Are you sure?
+      </AlertDialogTitle>
+
+      <AlertDialogDescription>
+        Do you want to delete this equipment?
+        This action cannot be undone.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+
+    <AlertDialogFooter>
+      <AlertDialogCancel>
+        Cancel
+      </AlertDialogCancel>
+
+      <AlertDialogAction
+        className="bg-red-600 hover:bg-red-700"
+        onClick={() => {
+          if (deleteId !== null) {
+            setItems((prev) =>
+              prev.filter((item) => item.id !== deleteId)
+            );
+          }
+          setDeleteId(null);
+        }}
+      >
+        Delete
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
     </div>
   );
 }

@@ -5,6 +5,16 @@ import { Users, Pencil, Trash2, Plus, Search } from "lucide-react";
 
 import Sidebar from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type Department = {
   id: number;
@@ -67,6 +77,7 @@ const emptyForm = {
 };
 
 export default function StaffPage() {
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [staff, setStaff] = useState<Staff[]>(initialStaff);
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState(false);
@@ -256,14 +267,13 @@ export default function StaffPage() {
                               <Pencil size={16} />
                             </button>
 
-                            <button
-                              type="button"
-                              className="category-delete-btn"
-                              onClick={() => deleteStaff(member.id)}
-                              title="Delete "
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                           <button
+  onClick={() => setDeleteId(member.id)}
+  className="category-delete-btn"
+  title="Delete Staff"
+>
+  <Trash2 size={16} />
+</button>
                           </div>
                       </td>
                     </tr>
@@ -400,6 +410,45 @@ export default function StaffPage() {
             </form>
           </div>
         )}
+        <AlertDialog
+  open={deleteId !== null}
+  onOpenChange={(open) => {
+    if (!open) setDeleteId(null);
+  }}
+>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>
+        Are you sure?
+      </AlertDialogTitle>
+
+      <AlertDialogDescription>
+        Do you want to delete this staff member?
+        This action cannot be undone.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+
+    <AlertDialogFooter>
+      <AlertDialogCancel>
+        Cancel
+      </AlertDialogCancel>
+
+      <AlertDialogAction
+        className="bg-red-600 hover:bg-red-700"
+        onClick={() => {
+          if (deleteId !== null) {
+            setStaff((prev) =>
+              prev.filter((member) => member.id !== deleteId)
+            );
+          }
+          setDeleteId(null);
+        }}
+      >
+        Delete
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
       </main>
     </div>
   );

@@ -5,6 +5,16 @@ import { useState } from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import { Users, Pencil, Trash2, Plus, Search, Building2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Department {
   id: number;
@@ -13,6 +23,7 @@ interface Department {
 }
 
 export default function Departments() {
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [departments, setDepartments] = useState<Department[]>([
     { id: 1, name: "IT ", leadName: "John Smith" },
     { id: 2, name: "Human Resources", leadName: "Mary Johnson" },
@@ -235,13 +246,12 @@ function closeModal() {
                             </button>
 
                             <button
-                              type="button"
-                              className="category-delete-btn"
-                              onClick={() => handleDelete(dept.id)}
-                              title="Delete "
-                            >
-                              <Trash2 size={16} />
-                            </button>
+  onClick={() => setDeleteId(dept.id)}
+  className="category-delete-btn"
+  title="Delete Department"
+>
+  <Trash2 size={16} />
+</button>
                           </div>
                         </td>
                       </tr>
@@ -262,6 +272,45 @@ function closeModal() {
             </p>
           </div>
         </div>
+        <AlertDialog
+  open={deleteId !== null}
+  onOpenChange={(open) => {
+    if (!open) setDeleteId(null);
+  }}
+>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>
+        Are you sure?
+      </AlertDialogTitle>
+
+      <AlertDialogDescription>
+        Do you want to delete this department?
+        This action cannot be undone.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+
+    <AlertDialogFooter>
+      <AlertDialogCancel>
+        Cancel
+      </AlertDialogCancel>
+
+      <AlertDialogAction
+        className="bg-red-600 hover:bg-red-700"
+        onClick={() => {
+          if (deleteId !== null) {
+            setDepartments((prev) =>
+              prev.filter((department) => department.id !== deleteId)
+            );
+          }
+          setDeleteId(null);
+        }}
+      >
+        Delete
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
       </main>
     </div>
   );

@@ -14,6 +14,16 @@ import {
   X,
   Search,
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Maintenance {
   id: number;
@@ -56,6 +66,7 @@ const INITIAL_RECORDS: Maintenance[] = [
 ];
 
 export default function MaintenancePage() {
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [records, setRecords] = useState<Maintenance[]>(INITIAL_RECORDS);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("All Status");
@@ -383,14 +394,13 @@ export default function MaintenancePage() {
                               <Pencil size={16} />
                             </button>
 
-                            <button
-                              type="button"
-                              className="category-delete-btn"
-                              onClick={() => handleDelete(record.id)}
-                              title="Delete "
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                           <button
+  onClick={() => setDeleteId(record.id)}
+  className="category-delete-btn"
+  title="Delete Maintenance"
+>
+  <Trash2 size={16} />
+</button>
                           </div>
                         </td>
                       </tr>
@@ -555,6 +565,45 @@ export default function MaintenancePage() {
               </div>
             </div>
           )}
+          <AlertDialog
+  open={deleteId !== null}
+  onOpenChange={(open) => {
+    if (!open) setDeleteId(null);
+  }}
+>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>
+        Are you sure?
+      </AlertDialogTitle>
+
+      <AlertDialogDescription>
+        Do you want to delete this maintenance record?
+        This action cannot be undone.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+
+    <AlertDialogFooter>
+      <AlertDialogCancel>
+        Cancel
+      </AlertDialogCancel>
+
+      <AlertDialogAction
+        className="bg-red-600 hover:bg-red-700"
+        onClick={() => {
+          if (deleteId !== null) {
+            setRecords((prev) =>
+              prev.filter((record) => record.id !== deleteId)
+            );
+          }
+          setDeleteId(null);
+        }}
+      >
+        Delete
+      </AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
         </main>
       </div>
     </div>
