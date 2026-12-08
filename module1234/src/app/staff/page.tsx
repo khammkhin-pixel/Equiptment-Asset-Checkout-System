@@ -3,8 +3,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Users, Pencil, Trash2, Plus, Search } from "lucide-react";
 
-import Sidebar from "../components/Sidebar";
-import Navbar from "../components/Navbar";
+import Sidebar from "@/components/Sidebar";
+import Navbar from "@/components/Navbar";
 
 type Department = {
   id: number;

@@ -42,7 +42,7 @@ const menuItems = [
   },
   {
     name: "Maintenance",
-    path: "/Maintenance",
+    path: "/maintenance",
     icon: Settings,
   },
 ];
