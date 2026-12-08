@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { z } from "zod";
 import Sidebar from "@/components/Sidebar";
 import Navbar from "@/components/Navbar";
 import {
@@ -12,7 +13,6 @@ import {
   Clock,
   AlertTriangle,
   X,
-  Search,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -25,14 +25,22 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-interface Maintenance {
+const maintenanceStatusSchema = z.enum(["In Progress", "Pending", "Completed"]);
+
+const maintenanceSchema = z.object({
+  equipment: z.string().trim().min(1, "Equipment name is required."),
+  serialNumber: z.string().trim().min(1, "Serial number is required."),
+  category: z.string().trim().min(1, "Category is required."),
+  issue: z.string().trim().min(1, "Issue description is required."),
+  reportedDate: z.string().trim().min(1, "Reported date is required."),
+  status: maintenanceStatusSchema,
+});
+
+type MaintenanceFormInput = z.infer<typeof maintenanceSchema>;
+type MaintenanceFormErrors = Partial<Record<keyof MaintenanceFormInput, string>>;
+
+interface Maintenance extends MaintenanceFormInput {
   id: number;
-  equipment: string;
-  serialNumber: string;
-  category: string;
-  issue: string;
-  reportedDate: string;
-  status: "In Progress" | "Pending" | "Completed";
 }
 
 const INITIAL_RECORDS: Maintenance[] = [
@@ -65,6 +73,8 @@ const INITIAL_RECORDS: Maintenance[] = [
   },
 ];
 
+const EMPTY_ERRORS: MaintenanceFormErrors = {};
+
 export default function MaintenancePage() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [records, setRecords] = useState<Maintenance[]>(INITIAL_RECORDS);
@@ -80,70 +90,75 @@ export default function MaintenancePage() {
   const [issue, setIssue] = useState("");
   const [reportedDate, setReportedDate] = useState("");
   const [status, setStatus] = useState<Maintenance["status"]>("Pending");
+  const [errors, setErrors] = useState<MaintenanceFormErrors>(EMPTY_ERRORS);
 
-  function openAdd() {
+  function resetFormFields(nextDate = "") {
     setEditId(null);
     setEquipment("");
     setSerialNumber("");
     setCategory("");
     setIssue("");
-    setReportedDate(new Date().toISOString().split("T")[0]);
+    setReportedDate(nextDate);
     setStatus("Pending");
+    setErrors(EMPTY_ERRORS);
+  }
+
+  function openAdd() {
+    resetFormFields(new Date().toISOString().split("T")[0]);
     setShowModal(true);
   }
 
   function closeModal() {
     setShowModal(false);
-    setEditId(null);
-    setEquipment("");
-    setSerialNumber("");
-    setCategory("");
-    setIssue("");
-    setReportedDate("");
-    setStatus("Pending");
+    resetFormFields("");
+  }
+
+  function clearFieldError(field: keyof MaintenanceFormInput) {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const updated = { ...prev };
+      delete updated[field];
+      return updated;
+    });
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (
-      !equipment.trim() ||
-      !serialNumber.trim() ||
-      !category.trim() ||
-      !issue.trim() ||
-      !reportedDate
-    ) {
-      alert("Please fill in all required fields.");
+    const parsed = maintenanceSchema.safeParse({
+      equipment,
+      serialNumber,
+      category,
+      issue,
+      reportedDate,
+      status,
+    });
+
+    if (!parsed.success) {
+      const nextErrors: MaintenanceFormErrors = {};
+      for (const item of parsed.error.issues) {
+        const field = item.path[0] as keyof MaintenanceFormInput | undefined;
+        if (field && !nextErrors[field]) {
+          nextErrors[field] = item.message;
+        }
+      }
+      setErrors(nextErrors);
       return;
     }
+
+    setErrors(EMPTY_ERRORS);
 
     if (editId !== null) {
       setRecords((prev) =>
         prev.map((record) =>
-          record.id === editId
-            ? {
-                ...record,
-                equipment: equipment.trim(),
-                serialNumber: serialNumber.trim(),
-                category: category.trim(),
-                issue: issue.trim(),
-                reportedDate,
-                status,
-              }
-            : record
+          record.id === editId ? { ...record, ...parsed.data } : record
         )
       );
     } else {
       const newRecord: Maintenance = {
         id: Date.now(),
-        equipment: equipment.trim(),
-        serialNumber: serialNumber.trim(),
-        category: category.trim(),
-        issue: issue.trim(),
-        reportedDate,
-        status,
+        ...parsed.data,
       };
-
       setRecords((prev) => [...prev, newRecord]);
     }
 
@@ -158,22 +173,20 @@ export default function MaintenancePage() {
     setIssue(record.issue);
     setReportedDate(record.reportedDate);
     setStatus(record.status);
+    setErrors(EMPTY_ERRORS);
     setShowModal(true);
-  }
-
-  function handleDelete(id: number) {
-    if (window.confirm("Are you sure you want to delete this record?")) {
-      setRecords((prev) => prev.filter((record) => record.id !== id));
-    }
   }
 
   function handleStatusChange(
     id: number,
     newStatus: Maintenance["status"]
   ) {
+    const parsedStatus = maintenanceStatusSchema.safeParse(newStatus);
+    if (!parsedStatus.success) return;
+
     setRecords((prev) =>
       prev.map((record) =>
-        record.id === id ? { ...record, status: newStatus } : record
+        record.id === id ? { ...record, status: parsedStatus.data } : record
       )
     );
   }
@@ -204,14 +217,10 @@ export default function MaintenancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-#94a3b8 font-sans text-stone-800">
+    <div className="min-h-screen bg-white font-sans text-stone-800">
       <Sidebar />
 
-      <div
-        className="min-w-0 pr-4"
-        style={{ marginLeft: "315px " }}
-      >
-        
+      <div className="min-w-0 pr-4" style={{ marginLeft: "315px" }}>
         <Navbar />
 
         <main className="px-6 py-5">
@@ -226,13 +235,12 @@ export default function MaintenancePage() {
             <button
               type="button"
               onClick={openAdd}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-red-900 px-3.5 py-2 text-xs font-Medium text-white shadow-xs transition hover:bg-red-800"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-red-900 px-3.5 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-red-800"
             >
               <Plus size={15} />
               Add Maintenance
             </button>
           </div>
-        
 
           {/* 4 Stat Cards */}
           <section className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -266,7 +274,7 @@ export default function MaintenancePage() {
 
             <div className="flex items-center gap-3.5 rounded-xl border border-stone-200/80 bg-white p-4">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
-                <AlertTriangle size={170} />
+                <AlertTriangle size={17} />
               </div>
               <div>
                 <p className="text-xs font-medium text-stone-500">Pending</p>
@@ -298,19 +306,20 @@ export default function MaintenancePage() {
               </h2>
 
               <div className="flex shrink-0 items-center gap-2.5">
-               <div className="table-search">⌕ 
-              <input
-              
-                type="text"
-                placeholder="Search eqiuptment..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              /></div>
+                <div className="table-search">
+                  ⌕{" "}
+                  <input
+                    type="text"
+                    placeholder="Search equipment..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
 
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="shrink-0 rounded-lg border border-stone-200 bg-white px-3 py-1 text-s text-stone-700 focus:border-stone-300 focus:outline-none"
+                  className="shrink-0 rounded-lg border border-stone-200 bg-white px-3 py-1 text-sm text-stone-700 focus:border-stone-300 focus:outline-none"
                 >
                   <option>All Status</option>
                   <option>In Progress</option>
@@ -323,14 +332,14 @@ export default function MaintenancePage() {
             {/* Table */}
             <div className="dept-table-wrapper">
               <table className="dept-table">
-                <thead >
+                <thead>
                   <tr>
                     <th className="px-5 py-2.5">Equipment</th>
                     <th className="px-5 py-2.5">Serial Number</th>
                     <th className="px-5 py-2.5">Issue</th>
                     <th className="px-5 py-2.5">Reported Date</th>
                     <th className="px-5 py-2.5">Status</th>
-                    <th className="px-5 py-2.5 ">Actions</th>
+                    <th className="px-5 py-2.5">Actions</th>
                   </tr>
                 </thead>
 
@@ -384,23 +393,24 @@ export default function MaintenancePage() {
                         </td>
 
                         <td className="px-5 py-3 text-right whitespace-nowrap">
-                         <div className="category-actions">
+                          <div className="category-actions">
                             <button
                               type="button"
                               className="category-edit-btn"
                               onClick={() => handleEdit(record)}
-                              title="Edit "
+                              title="Edit"
                             >
                               <Pencil size={16} />
                             </button>
 
-                           <button
-  onClick={() => setDeleteId(record.id)}
-  className="category-delete-btn"
-  title="Delete Maintenance"
->
-  <Trash2 size={16} />
-</button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteId(record.id)}
+                              className="category-delete-btn"
+                              title="Delete Maintenance"
+                            >
+                              <Trash2 size={16} />
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -456,7 +466,11 @@ export default function MaintenancePage() {
                   </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-3">
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="space-y-3"
+                >
                   <div>
                     <label className="mb-1 block text-xs font-medium text-stone-700">
                       Equipment Name
@@ -465,10 +479,21 @@ export default function MaintenancePage() {
                       type="text"
                       placeholder="Enter equipment name"
                       value={equipment}
-                      onChange={(e) => setEquipment(e.target.value)}
-                      required
-                      className="w-full rounded-lg border border-stone-200 px-3 py-1.5 text-xs focus:border-stone-400 focus:outline-none"
+                      onChange={(e) => {
+                        setEquipment(e.target.value);
+                        clearFieldError("equipment");
+                      }}
+                      className={`w-full rounded-lg border px-3 py-1.5 text-xs focus:outline-none ${
+                        errors.equipment
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-stone-200 focus:border-stone-400"
+                      }`}
                     />
+                    {errors.equipment && (
+                      <p className="mt-1 text-[11px] text-red-600">
+                        {errors.equipment}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -479,10 +504,21 @@ export default function MaintenancePage() {
                       type="text"
                       placeholder="Enter serial number"
                       value={serialNumber}
-                      onChange={(e) => setSerialNumber(e.target.value)}
-                      required
-                      className="w-full rounded-lg border border-stone-200 px-3 py-1.5 text-xs focus:border-stone-400 focus:outline-none"
+                      onChange={(e) => {
+                        setSerialNumber(e.target.value);
+                        clearFieldError("serialNumber");
+                      }}
+                      className={`w-full rounded-lg border px-3 py-1.5 text-xs focus:outline-none ${
+                        errors.serialNumber
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-stone-200 focus:border-stone-400"
+                      }`}
                     />
+                    {errors.serialNumber && (
+                      <p className="mt-1 text-[11px] text-red-600">
+                        {errors.serialNumber}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -493,10 +529,21 @@ export default function MaintenancePage() {
                       type="text"
                       placeholder="Enter category"
                       value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      required
-                      className="w-full rounded-lg border border-stone-200 px-3 py-1.5 text-xs focus:border-stone-400 focus:outline-none"
+                      onChange={(e) => {
+                        setCategory(e.target.value);
+                        clearFieldError("category");
+                      }}
+                      className={`w-full rounded-lg border px-3 py-1.5 text-xs focus:outline-none ${
+                        errors.category
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-stone-200 focus:border-stone-400"
+                      }`}
                     />
+                    {errors.category && (
+                      <p className="mt-1 text-[11px] text-red-600">
+                        {errors.category}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -506,11 +553,22 @@ export default function MaintenancePage() {
                     <textarea
                       placeholder="Describe the equipment issue"
                       value={issue}
-                      onChange={(e) => setIssue(e.target.value)}
+                      onChange={(e) => {
+                        setIssue(e.target.value);
+                        clearFieldError("issue");
+                      }}
                       rows={3}
-                      required
-                      className="w-full rounded-lg border border-stone-200 px-3 py-1.5 text-xs focus:border-stone-400 focus:outline-none"
+                      className={`w-full rounded-lg border px-3 py-1.5 text-xs focus:outline-none ${
+                        errors.issue
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-stone-200 focus:border-stone-400"
+                      }`}
                     />
+                    {errors.issue && (
+                      <p className="mt-1 text-[11px] text-red-600">
+                        {errors.issue}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -520,10 +578,21 @@ export default function MaintenancePage() {
                     <input
                       type="date"
                       value={reportedDate}
-                      onChange={(e) => setReportedDate(e.target.value)}
-                      required
-                      className="w-full rounded-lg border border-stone-200 px-3 py-1.5 text-xs focus:border-stone-400 focus:outline-none"
+                      onChange={(e) => {
+                        setReportedDate(e.target.value);
+                        clearFieldError("reportedDate");
+                      }}
+                      className={`w-full rounded-lg border px-3 py-1.5 text-xs focus:outline-none ${
+                        errors.reportedDate
+                          ? "border-red-500 focus:border-red-500"
+                          : "border-stone-200 focus:border-stone-400"
+                      }`}
                     />
+                    {errors.reportedDate && (
+                      <p className="mt-1 text-[11px] text-red-600">
+                        {errors.reportedDate}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -532,15 +601,21 @@ export default function MaintenancePage() {
                     </label>
                     <select
                       value={status}
-                      onChange={(e) =>
-                        setStatus(e.target.value as Maintenance["status"])
-                      }
+                      onChange={(e) => {
+                        setStatus(e.target.value as Maintenance["status"]);
+                        clearFieldError("status");
+                      }}
                       className="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs focus:border-stone-400 focus:outline-none"
                     >
                       <option value="Pending">Pending</option>
                       <option value="In Progress">In Progress</option>
                       <option value="Completed">Completed</option>
                     </select>
+                    {errors.status && (
+                      <p className="mt-1 text-[11px] text-red-600">
+                        {errors.status}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex justify-end gap-2 pt-2">
@@ -565,45 +640,41 @@ export default function MaintenancePage() {
               </div>
             </div>
           )}
+
           <AlertDialog
-  open={deleteId !== null}
-  onOpenChange={(open) => {
-    if (!open) setDeleteId(null);
-  }}
->
-  <AlertDialogContent>
-    <AlertDialogHeader>
-      <AlertDialogTitle>
-        Are you sure?
-      </AlertDialogTitle>
+            open={deleteId !== null}
+            onOpenChange={(open) => {
+              if (!open) setDeleteId(null);
+            }}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Do you want to delete this maintenance record? This action
+                  cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
 
-      <AlertDialogDescription>
-        Do you want to delete this maintenance record?
-        This action cannot be undone.
-      </AlertDialogDescription>
-    </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
 
-    <AlertDialogFooter>
-      <AlertDialogCancel>
-        Cancel
-      </AlertDialogCancel>
-
-      <AlertDialogAction
-        className="bg-red-600 hover:bg-red-700"
-        onClick={() => {
-          if (deleteId !== null) {
-            setRecords((prev) =>
-              prev.filter((record) => record.id !== deleteId)
-            );
-          }
-          setDeleteId(null);
-        }}
-      >
-        Delete
-      </AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
+                <AlertDialogAction
+                  className="bg-red-600 hover:bg-red-700"
+                  onClick={() => {
+                    if (deleteId !== null) {
+                      setRecords((prev) =>
+                        prev.filter((record) => record.id !== deleteId)
+                      );
+                    }
+                    setDeleteId(null);
+                  }}
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </main>
       </div>
     </div>
