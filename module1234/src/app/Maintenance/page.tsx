@@ -217,7 +217,7 @@ export default function MaintenancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#94a3b8] font-sans text-stone-800">
+    <div className="min-h-screen bg-white font-sans text-stone-800">
       <Sidebar />
 
       <div className="min-w-0 pr-4" style={{ marginLeft: "315px" }}>
