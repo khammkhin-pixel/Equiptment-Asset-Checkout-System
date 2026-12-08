@@ -29,8 +29,7 @@ interface Category {
   description: string;
 }
 
-// Zod Validation Schema
-const categorySchema = z.object({
+const baseCategorySchema = z.object({
   name: z
     .string()
     .trim()
@@ -43,7 +42,31 @@ const categorySchema = z.object({
     .max(200, "Description must be 200 characters or less."),
 });
 
-type CategoryFormData = z.infer<typeof categorySchema>;
+// Duplicate Category Name စစ်ဆေးရန် Schema Generator
+function createCategorySchema(
+  existingCategories: Category[],
+  editId: number | null
+) {
+  return baseCategorySchema.superRefine((data, ctx) => {
+    const normalizedInput = data.name.toLowerCase();
+
+    const isDuplicate = existingCategories.some(
+      (category) =>
+        category.id !== editId &&
+        category.name.trim().toLowerCase() === normalizedInput
+    );
+
+    if (isDuplicate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["name"],
+        message: "This category name already exists.",
+      });
+    }
+  });
+}
+
+type CategoryFormData = z.infer<typeof baseCategorySchema>;
 type FormErrors = Partial<Record<keyof CategoryFormData, string>>;
 
 export default function Categories() {
@@ -100,6 +123,7 @@ export default function Categories() {
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    const categorySchema = createCategorySchema(categories, editId);
     const result = categorySchema.safeParse({
       name,
       description,
@@ -125,10 +149,10 @@ export default function Categories() {
         prev.map((category) =>
           category.id === editId
             ? {
-              ...category,
-              name: validatedData.name,
-              description: validatedData.description,
-            }
+                ...category,
+                name: validatedData.name,
+                description: validatedData.description,
+              }
             : category
         )
       );
