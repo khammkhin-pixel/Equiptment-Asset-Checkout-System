@@ -1,6 +1,6 @@
 
 "use client";
-
+import { z } from "zod";
 import { useState } from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
@@ -21,9 +21,26 @@ interface Department {
   name: string;
   leadName: string;
 }
+const departmentSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Department name is required")
+    .min(2, "Department name must be at least 2 characters"),
+
+  leadName: z
+    .string()
+    .trim()
+    .min(1, "Lead name is required")
+    .min(2, "Lead name must be at least 2 characters"),
+});
 
 export default function Departments() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [errors, setErrors] = useState<{
+  name?: string;
+  leadName?: string;
+}>({});
   const [departments, setDepartments] = useState<Department[]>([
     { id: 1, name: "IT ", leadName: "John Smith" },
     { id: 2, name: "Human Resources", leadName: "Mary Johnson" },
@@ -37,38 +54,51 @@ export default function Departments() {
   const [search, setSearch] = useState("");
   const [editId, setEditId] = useState<number | null>(null);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
 
-  if (!name.trim() || !leadName.trim()) {
-    alert("Please fill in all fields");
+  const result = departmentSchema.safeParse({
+    name,
+    leadName,
+  });
+
+  if (!result.success) {
+    const fieldErrors = result.error.flatten().fieldErrors;
+
+    setErrors({
+      name: fieldErrors.name?.[0],
+      leadName: fieldErrors.leadName?.[0],
+    });
+
     return;
   }
 
   if (editId !== null) {
-    // Update existing department
-    setDepartments(
-      departments.map((dept) =>
-        dept.id === editId
-          ? { ...dept, name, leadName }
-          : dept
+    setDepartments((prev) =>
+      prev.map((department) =>
+        department.id === editId
+          ? {
+              ...department,
+              name: result.data.name,
+              leadName: result.data.leadName,
+            }
+          : department
       )
     );
   } else {
-    // Add new department
-    const newDepartment: Department = {
-      id: Date.now(),
-      name: name.trim(),
-      leadName: leadName.trim(),
-    };
-
-    setDepartments([...departments, newDepartment]);
+    setDepartments((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        name: result.data.name,
+        leadName: result.data.leadName,
+      },
+    ]);
   }
 
-  // Close popup after saving
+  setErrors({});
   closeModal();
-}
-
+};
  function handleEdit(dept: Department) {
   setEditId(dept.id);
   setName(dept.name);
@@ -129,7 +159,7 @@ function closeModal() {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <div className="dept-modal-body">
           <div className="dept-field">
             <label>Department Name</label>
@@ -137,9 +167,16 @@ function closeModal() {
               type="text"
               placeholder="Enter department name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            onChange={(e) => {
+  setName(e.target.value);
+  setErrors((prev) => ({ ...prev, name: undefined }));
+}}
+              required 
+            />{errors.name && (
+  <p className="text-red-500 text-sm mt-1">
+    {errors.name}
+  </p>
+)}
           </div>
 
           <div className="dept-field">
@@ -148,9 +185,16 @@ function closeModal() {
               type="text"
               placeholder="Enter lead name"
               value={leadName}
-              onChange={(e) => setLeadName(e.target.value)}
+            onChange={(e) => {
+  setLeadName(e.target.value);
+  setErrors((prev) => ({ ...prev, leadName: undefined }));
+}}
               required
-            />
+            />{errors.leadName && (
+  <p className="text-red-500 text-sm mt-1">
+    {errors.leadName}
+  </p>
+)}
           </div>
         </div>
 
@@ -248,7 +292,7 @@ function closeModal() {
                             <button
   onClick={() => setDeleteId(dept.id)}
   className="category-delete-btn"
-  title="Delete Department"
+  title="Delete "
 >
   <Trash2 size={16} />
 </button>
